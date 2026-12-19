@@ -52,7 +52,7 @@ const post = new Post(renderer, scene, camera);
 const rain = new Rain();
 scene.add(rain.mesh);
 const rig = new CameraRig(camera, canvas);
-const walkMode = new WalkMode(camera, rig, canvas, () => D?.geo);
+const walkMode = new WalkMode(camera, rig, canvas, () => D);
 
 let params = { ...DEFAULT_ATMOS };
 let D = null;
