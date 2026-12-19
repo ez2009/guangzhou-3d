@@ -64,6 +64,7 @@ let hashCam = ''; // 本页最近写入地址栏的 hash（用来区分用户粘
 
 const hud = new Hud({
   onMapClick: (x, z) => {
+    if (walkMode.active) { walkMode.setDestination(x, z); return; }
     const t = new THREE.Vector3(x, 0, z);
     const off = camera.position.clone().sub(rig.controls.target);
     off.setLength(Math.min(Math.max(off.length(), 600), 1600));
