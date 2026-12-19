@@ -87,6 +87,7 @@ export class WalkMode {
     window.addEventListener('keydown', this._onKeyDown, { passive: false });
     window.addEventListener('keyup', this._onKeyUp);
     window.addEventListener('mousemove', this._onMouseMove);
+    this.dom.addEventListener('click', () => { if (this.active && document.pointerLockElement !== this.dom) this.dom.requestPointerLock?.(); });
     document.addEventListener('pointerlockchange', this._onPointerLock);
   }
 
