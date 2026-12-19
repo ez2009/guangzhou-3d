@@ -316,7 +316,16 @@ window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
   const k = e.key.toLowerCase();
   const si = SCENE_KEYS.indexOf(k);
-  if (k === 'h') document.body.classList.toggle('ui-hidden');
+  if (walkMode.active && k === 't') {
+    params.timeOfDay = (params.timeOfDay + 6) % 24;
+    applyAtmos();
+    hud.toast(`时间调整为 ${String(Math.floor(params.timeOfDay)).padStart(2,'0')}:${String(Math.round((params.timeOfDay%1)*60)).padStart(2,'0')}`);
+  } else if (walkMode.active && k === 'y') {
+    const weather = ['clear','humid','rain','huinan'];
+    params.weather = weather[(weather.indexOf(params.weather) + 1) % weather.length];
+    applyAtmos();
+    hud.toast(`天气已切换：${({clear:'晴朗',humid:'湿润薄雾',rain:'阵雨',huinan:'回南天'})[params.weather]}`);
+  } else if (k === 'h') document.body.classList.toggle('ui-hidden');
   else if (SCENES[si]) applyScene(SCENES[si].id);
 });
 
