@@ -54,7 +54,7 @@ export class WalkMode {
 
     this.hud = document.createElement('div');
     this.hud.id = 'walk-hud';
-    this.hud.innerHTML = '<div class="walk-hud-top"><b>城市漫游</b><span class="walk-mode-tag">第一人称</span></div><div class="walk-hud-stats"><span>速度 <b data-speed>0.0</b> m/s</span><span>坐标 <b data-coord>—</b></span></div><div class="walk-nearby" data-nearby>探索广州街区</div><div class="walk-destination" data-destination>点击左下角地图设置目的地</div><div class="walk-hud-help">WASD 移动 · Shift 奔跑 · V 切换视角 · E 互动 · 地图点选目的地 · M 取消 · F 退出</div>';
+    this.hud.innerHTML = '<div class="walk-hud-top"><b>城市漫游</b><span class="walk-mode-tag">第一人称</span></div><div class="walk-hud-stats"><span>速度 <b data-speed>0.0</b> m/s</span><span>坐标 <b data-coord>—</b></span></div><div class="walk-nearby" data-nearby>探索广州街区</div><div class="walk-destination" data-destination>点击左下角地图设置目的地</div><div class="walk-hud-help">WASD 移动 · Shift 奔跑 · V 切换视角 · E 互动 · 地图点选目的地 · M 取消 · T 时间 · Y 天气 · F 退出</div>';
     document.body.appendChild(this.hud);
     this.speedEl = this.hud.querySelector('[data-speed]');
     this.coordEl = this.hud.querySelector('[data-coord]');
