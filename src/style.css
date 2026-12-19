@@ -146,3 +146,21 @@ body.ui-hidden #btn-show { opacity: 0.8; pointer-events: auto; }
   #brand h1 { font-size: 20px; }
   #status, #toast { margin-left: 0; }
 }
+
+
+/* ---------- 城市漫游 HUD ---------- */
+#walk-hud { position: absolute; z-index: 8; left: 50%; top: 18px; transform: translate(-50%,-12px); width: min(520px, calc(100vw - 32px)); padding: 12px 16px 10px; border: 1px solid rgba(255,255,255,.13); border-radius: 14px; background: rgba(10,14,18,.78); box-shadow: 0 12px 36px rgba(0,0,0,.28); backdrop-filter: blur(16px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; font-size: 12px; color: var(--muted); }
+#walk-hud.active { opacity: 1; transform: translate(-50%,0); }
+.walk-hud-top, .walk-hud-stats { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.walk-hud-top b { color: #fff; font-size: 14px; letter-spacing: .04em; }
+.walk-mode-tag { padding: 3px 8px; border-radius: 999px; color: var(--accent-2); background: rgba(255,184,107,.12); border: 1px solid rgba(255,184,107,.2); }
+.walk-hud-stats { justify-content: flex-start; gap: 22px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.walk-hud-stats b { color: #fff; font-family: var(--mono); font-weight: 600; }
+.walk-nearby { margin-top: 9px; padding: 7px 9px; border-radius: 8px; background: rgba(255,255,255,.045); color: #c6c4bf; }
+.walk-nearby.near { color: #ffd19a; background: rgba(255,184,107,.1); }
+.walk-hud-help { margin-top: 8px; color: #8e918f; font-size: 10.5px; letter-spacing: .02em; }
+body.ui-hidden #walk-hud { opacity: 0; }
+@media (max-width: 760px) {
+  #walk-hud { top: 10px; width: calc(100vw - 20px); padding: 9px 12px; }
+  .walk-hud-help { font-size: 9px; }
+}
