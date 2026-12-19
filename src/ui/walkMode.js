@@ -29,6 +29,8 @@ export class WalkMode {
     this.nearLandmark = null;
     this.destination = null;
     this.lastLandmarkScan = 0;
+    this.saveAccumulator = 0;
+    this.saveKey = 'canton-city-walk-save-v1';
     this._forward = new THREE.Vector3();
     this._right = new THREE.Vector3();
     this._move = new THREE.Vector3();
@@ -104,7 +106,18 @@ export class WalkMode {
     this.rig.controls.autoRotate = false;
     this.rig.controls.enabled = false;
     this.player.set(this.camera.position.x, this.camera.position.y, this.camera.position.z);
-    if (this.camera.position.y > D.geo.height(this.player.x, this.player.z) + 12) {
+    let restored = false;
+    try {
+      const saved = JSON.parse(localStorage.getItem(this.saveKey) || 'null');
+      if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.z) && D.geo.inCity(saved.x,saved.z) && this.isWalkable(D.geo,saved.x,saved.z)) {
+        this.player.x=saved.x; this.player.z=saved.z;
+        this.yaw=Number.isFinite(saved.yaw)?saved.yaw:0;
+        this.pitch=Number.isFinite(saved.pitch)?saved.pitch:0;
+        this.thirdPerson=!!saved.thirdPerson;
+        restored=true;
+      }
+    } catch {}
+    if (!restored && this.camera.position.y > D.geo.height(this.player.x, this.player.z) + 12) {
       this.player.x = this.rig.controls.target.x;
       this.player.z = this.rig.controls.target.z;
     }
@@ -119,13 +132,16 @@ export class WalkMode {
       }
     }
     this.player.y = D.geo.height(this.player.x, this.player.z);
-    const dir = this.camera.getWorldDirection(new THREE.Vector3());
-    this.yaw = Math.atan2(-dir.x, -dir.z);
-    this.pitch = THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(dir.y, -1, 1)), -1.15, 1.15);
-    this.thirdPerson = false;
+    if (!restored) {
+      const dir = this.camera.getWorldDirection(new THREE.Vector3());
+      this.yaw = Math.atan2(-dir.x, -dir.z);
+      this.pitch = THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(dir.y, -1, 1)), -1.15, 1.15);
+      this.thirdPerson = false;
+    }
     this.avatar.visible = false;
-    this.modeEl.textContent = '第一人称';
-    this.applyFirstPersonCamera();
+    this.modeEl.textContent = this.thirdPerson ? '第三人称' : '第一人称';
+    this.avatar.visible = this.thirdPerson;
+    if (this.thirdPerson) this.applyThirdPersonCamera(1/60); else this.applyFirstPersonCamera();
     this.hud.classList.add('active');
     this.dom.style.cursor = 'none';
     this.dom.requestPointerLock?.();
@@ -136,6 +152,7 @@ export class WalkMode {
     this.active = false;
     this.keys.clear();
     this.velocity = 0;
+    this.saveProgress();
     this.avatar.visible = false;
     this.hud.classList.remove('active');
     this.rig.controls.enabled = true;
@@ -258,6 +275,10 @@ export class WalkMode {
     this.toast(`${p.name || '城市地标'} · ${detail}`);
   }
 
+  saveProgress() {
+    try { localStorage.setItem(this.saveKey, JSON.stringify({x:this.player.x,z:this.player.z,yaw:this.yaw,pitch:this.pitch,thirdPerson:this.thirdPerson,updatedAt:Date.now()})); } catch {}
+  }
+
   update(dt, now=performance.now()) {
     if (!this.active) return;
     const D=this.getWorld(), geo=D?.geo;
@@ -286,6 +307,8 @@ export class WalkMode {
       }
     }
     this.velocity=moving?(sprint?RUN:WALK):0;
+    this.saveAccumulator += dt;
+    if(this.saveAccumulator >= 5) { this.saveAccumulator=0; this.saveProgress(); }
     this.player.y=geo.height(this.player.x,this.player.z);
     this.avatar.position.set(this.player.x,this.player.y,this.player.z);
     this.avatar.rotation.y=this.yaw;
