@@ -52,7 +52,7 @@ const post = new Post(renderer, scene, camera);
 const rain = new Rain();
 scene.add(rain.mesh);
 const rig = new CameraRig(camera, canvas);
-const walkMode = new WalkMode(camera, rig, canvas, () => D);
+const walkMode = new WalkMode(camera, rig, canvas, () => D, scene);
 
 let params = { ...DEFAULT_ATMOS };
 let D = null;
@@ -592,7 +592,7 @@ function frame(now) {
   if (frameN > 60) adaptQuality(now, dt);
   U.uTime.value += dt;
   rig.update(dt);
-  walkMode.update(dt);
+  walkMode.update(dt, now);
   // 相机不钻进山体
   const gh = D.geo.height(camera.position.x, camera.position.z);
   if (camera.position.y < gh + 2) camera.position.y = gh + 2;
