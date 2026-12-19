@@ -27,6 +27,7 @@ export class WalkMode {
     this.source = null;
     this.fillSource = null;
     this.nearLandmark = null;
+    this.destination = null;
     this.lastLandmarkScan = 0;
     this._forward = new THREE.Vector3();
     this._right = new THREE.Vector3();
@@ -56,6 +57,7 @@ export class WalkMode {
     this.speedEl = this.hud.querySelector('[data-speed]');
     this.coordEl = this.hud.querySelector('[data-coord]');
     this.nearEl = this.hud.querySelector('[data-nearby]');
+    this.destinationEl = this.hud.querySelector('[data-destination]');
     this.modeEl = this.hud.querySelector('.walk-mode-tag');
 
     this._onKeyDown = (e) => {
@@ -237,7 +239,7 @@ export class WalkMode {
     }
   }
 
-  interact() {
+  setDestination(x, z) {\n    const D=this.getWorld();\n    if(!this.active || !D?.geo || !D.geo.inCity(x,z)) return;\n    this.destination={x,z};\n    this.destinationEl.textContent='目的地已设置 · 正在显示直线距离';\n    this.toast('目的地已设置');\n  }\n\n  interact() {
     if (!this.nearLandmark) { this.toast('附近没有可互动的地标'); return; }
     const p=this.nearLandmark;
     const detail=p.sub || p.description || p.kind || '广州城市地标';
@@ -281,7 +283,7 @@ export class WalkMode {
     else this.applyFirstPersonCamera();
     this.speedEl.textContent=(this.velocity).toFixed(1);
     this.coordEl.textContent=`${this.player.x.toFixed(0)}, ${this.player.z.toFixed(0)}`;
-    this.scanLandmark(now,D);
+    this.scanLandmark(now,D);\n    if(this.destination) {\n      const dx=this.destination.x-this.player.x, dz=this.destination.z-this.player.z;\n      const distance=Math.hypot(dx,dz);\n      const bearing=Math.atan2(-dx,-dz);\n      const relative=THREE.MathUtils.euclideanModulo(bearing-this.yaw+Math.PI,Math.PI*2)-Math.PI;\n      this.destinationEl.textContent=distance<12?'已到达目的地':\`目的地 · \${(distance/1000).toFixed(distance>1000?2:0)} \${distance>1000?'km':'m'} · 方向 \${Math.round(relative*180/Math.PI)}°\`;\n      if(distance<12)this.destination=null;\n    }
   }
 
   toast(message) {
