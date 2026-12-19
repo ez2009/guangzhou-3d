@@ -10,7 +10,6 @@ import { Rain } from './scene/rain.js';
 import { Panel } from './ui/panel.js';
 import { Hud } from './ui/hud.js';
 import { CameraRig } from './ui/cameraRig.js';
-import { WalkMode } from './ui/walkMode.js';
 import { loadCity } from './world/data.js';
 import { World } from './world/city.js';
 import {isDetailTrial,TRIAL_SCENES} from './world/detail-trial.js';
@@ -52,7 +51,6 @@ const post = new Post(renderer, scene, camera);
 const rain = new Rain();
 scene.add(rain.mesh);
 const rig = new CameraRig(camera, canvas);
-const walkMode = new WalkMode(camera, rig, canvas, () => D, scene);
 
 let params = { ...DEFAULT_ATMOS };
 let D = null;
@@ -64,7 +62,6 @@ let hashCam = ''; // 本页最近写入地址栏的 hash（用来区分用户粘
 
 const hud = new Hud({
   onMapClick: (x, z) => {
-    if (walkMode.active) { walkMode.setDestination(x, z); return; }
     const t = new THREE.Vector3(x, 0, z);
     const off = camera.position.clone().sub(rig.controls.target);
     off.setLength(Math.min(Math.max(off.length(), 600), 1600));
@@ -316,16 +313,7 @@ window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
   const k = e.key.toLowerCase();
   const si = SCENE_KEYS.indexOf(k);
-  if (walkMode.active && k === 't') {
-    params.timeOfDay = (params.timeOfDay + 6) % 24;
-    applyAtmos();
-    hud.toast(`时间调整为 ${String(Math.floor(params.timeOfDay)).padStart(2,'0')}:${String(Math.round((params.timeOfDay%1)*60)).padStart(2,'0')}`);
-  } else if (walkMode.active && k === 'y') {
-    const weather = ['clear','humid','rain','huinan'];
-    params.weather = weather[(weather.indexOf(params.weather) + 1) % weather.length];
-    applyAtmos();
-    hud.toast(`天气已切换：${({clear:'晴朗',humid:'湿润薄雾',rain:'阵雨',huinan:'回南天'})[params.weather]}`);
-  } else if (k === 'h') document.body.classList.toggle('ui-hidden');
+  if (k === 'h') document.body.classList.toggle('ui-hidden');
   else if (SCENES[si]) applyScene(SCENES[si].id);
 });
 
@@ -562,14 +550,7 @@ const touch = () => {
   }
 };
 for (const ev of ['pointerdown', 'wheel', 'keydown', 'touchstart']) window.addEventListener(ev, touch, { passive: true, capture: true });
-window.addEventListener('keydown', (e) => {
-  if (e.code === 'KeyF' && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey) {
-    if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)) return;
-    walkMode.toggle();
-  }
-});
 function tour(now) {
-  if (walkMode.active) { lastInput = now; return; }
   if (reduceMotion.matches || probe || document.hidden || SCENES.some(s=>s.id===current&&s.group==='detail')) {
     lastInput = now;
     return;
@@ -603,10 +584,9 @@ function frame(now) {
   if (frameN > 60) adaptQuality(now, dt);
   U.uTime.value += dt;
   rig.update(dt);
-  walkMode.update(dt, now);
   // 相机不钻进山体
   const gh = D.geo.height(camera.position.x, camera.position.z);
-  if (!walkMode.active && camera.position.y < gh + 2) camera.position.y = gh + 2;
+  if (camera.position.y < gh + 2) camera.position.y = gh + 2;
   world.tick(dt, camera);
   world.updateLod(camera);
   // 近裁剪面随高度自适应，兼顾街景与全城远景的深度精度
@@ -719,18 +699,11 @@ async function boot() {
     if (sc && sc.group === 'street' && !rig.busy) applyScene(current, true);
   });
 }
-boot().catch((error) => {
-  console.error('City startup failed:', error);
-  const title = document.querySelector('.loader-title');
-  if (title) title.textContent = '城市载入失败';
-  loaderSub.textContent = `启动错误：${error?.message || error}。请刷新页面；若持续出现，请查看浏览器控制台。`;
-  const bar = document.querySelector('.loader-bar');
-  if (bar) bar.hidden = true;
-});
+boot();
 
 // 调试入口（控制台 window.__gz）
 window.__gz = {
-  world, camera, rig, walkMode, renderer, scene, atmos, post, water, SCENES,
+  world, camera, rig, renderer, scene, atmos, post, water, SCENES,
   get D() {
     return D;
   },
