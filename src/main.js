@@ -719,7 +719,14 @@ async function boot() {
     if (sc && sc.group === 'street' && !rig.busy) applyScene(current, true);
   });
 }
-boot();
+boot().catch((error) => {
+  console.error('City startup failed:', error);
+  const title = document.querySelector('.loader-title');
+  if (title) title.textContent = '城市载入失败';
+  loaderSub.textContent = `启动错误：${error?.message || error}。请刷新页面；若持续出现，请查看浏览器控制台。`;
+  const bar = document.querySelector('.loader-bar');
+  if (bar) bar.hidden = true;
+});
 
 // 调试入口（控制台 window.__gz）
 window.__gz = {
