@@ -71,6 +71,9 @@ export class WalkMode {
         this.toast(this.thirdPerson ? '已切换第三人称视角' : '已切换第一人称视角');
       } else if (e.code === 'KeyE') {
         this.interact();
+      } else if (e.code === 'KeyM') {
+        this.destination = null;
+        this.destinationEl.textContent = '点击左下角地图设置目的地';
       }
     };
     this._onKeyUp = (e) => this.keys.delete(e.code);
@@ -239,7 +242,15 @@ export class WalkMode {
     }
   }
 
-  setDestination(x, z) {\n    const D=this.getWorld();\n    if(!this.active || !D?.geo || !D.geo.inCity(x,z)) return;\n    this.destination={x,z};\n    this.destinationEl.textContent='目的地已设置 · 正在显示直线距离';\n    this.toast('目的地已设置');\n  }\n\n  interact() {
+  setDestination(x, z) {
+    const D=this.getWorld();
+    if(!this.active || !D?.geo || !D.geo.inCity(x,z)) return;
+    this.destination={x,z};
+    this.destinationEl.textContent='目的地已设置 · 正在显示直线距离';
+    this.toast('目的地已设置');
+  }
+
+  interact() {
     if (!this.nearLandmark) { this.toast('附近没有可互动的地标'); return; }
     const p=this.nearLandmark;
     const detail=p.sub || p.description || p.kind || '广州城市地标';
@@ -283,7 +294,15 @@ export class WalkMode {
     else this.applyFirstPersonCamera();
     this.speedEl.textContent=(this.velocity).toFixed(1);
     this.coordEl.textContent=`${this.player.x.toFixed(0)}, ${this.player.z.toFixed(0)}`;
-    this.scanLandmark(now,D);\n    if(this.destination) {\n      const dx=this.destination.x-this.player.x, dz=this.destination.z-this.player.z;\n      const distance=Math.hypot(dx,dz);\n      const bearing=Math.atan2(-dx,-dz);\n      const relative=THREE.MathUtils.euclideanModulo(bearing-this.yaw+Math.PI,Math.PI*2)-Math.PI;\n      this.destinationEl.textContent=distance<12?'已到达目的地':\`目的地 · \${(distance/1000).toFixed(distance>1000?2:0)} \${distance>1000?'km':'m'} · 方向 \${Math.round(relative*180/Math.PI)}°\`;\n      if(distance<12)this.destination=null;\n    }
+    this.scanLandmark(now,D);
+    if(this.destination) {
+      const dx=this.destination.x-this.player.x, dz=this.destination.z-this.player.z;
+      const distance=Math.hypot(dx,dz);
+      const bearing=Math.atan2(-dx,-dz);
+      const relative=THREE.MathUtils.euclideanModulo(bearing-this.yaw+Math.PI,Math.PI*2)-Math.PI;
+      this.destinationEl.textContent=distance<12?'已到达目的地':\`目的地 · \${(distance/1000).toFixed(distance>1000?2:0)} \${distance>1000?'km':'m'} · 方向 \${Math.round(relative*180/Math.PI)}°\`;
+      if(distance<12)this.destination=null;
+    }
   }
 
   toast(message) {
