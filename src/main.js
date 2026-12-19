@@ -10,6 +10,7 @@ import { Rain } from './scene/rain.js';
 import { Panel } from './ui/panel.js';
 import { Hud } from './ui/hud.js';
 import { CameraRig } from './ui/cameraRig.js';
+import { WalkMode } from './ui/walkMode.js';
 import { loadCity } from './world/data.js';
 import { World } from './world/city.js';
 import {isDetailTrial,TRIAL_SCENES} from './world/detail-trial.js';
@@ -51,6 +52,7 @@ const post = new Post(renderer, scene, camera);
 const rain = new Rain();
 scene.add(rain.mesh);
 const rig = new CameraRig(camera, canvas);
+const walkMode = new WalkMode(camera, rig, canvas, () => D?.geo);
 
 let params = { ...DEFAULT_ATMOS };
 let D = null;
@@ -550,6 +552,12 @@ const touch = () => {
   }
 };
 for (const ev of ['pointerdown', 'wheel', 'keydown', 'touchstart']) window.addEventListener(ev, touch, { passive: true, capture: true });
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyF' && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey) {
+    if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)) return;
+    walkMode.toggle();
+  }
+});
 function tour(now) {
   if (reduceMotion.matches || probe || document.hidden || SCENES.some(s=>s.id===current&&s.group==='detail')) {
     lastInput = now;
@@ -584,6 +592,7 @@ function frame(now) {
   if (frameN > 60) adaptQuality(now, dt);
   U.uTime.value += dt;
   rig.update(dt);
+  walkMode.update(dt);
   // 相机不钻进山体
   const gh = D.geo.height(camera.position.x, camera.position.z);
   if (camera.position.y < gh + 2) camera.position.y = gh + 2;
@@ -703,7 +712,7 @@ boot();
 
 // 调试入口（控制台 window.__gz）
 window.__gz = {
-  world, camera, rig, renderer, scene, atmos, post, water, SCENES,
+  world, camera, rig, walkMode, renderer, scene, atmos, post, water, SCENES,
   get D() {
     return D;
   },
