@@ -324,7 +324,7 @@ export class WalkMode {
       const distance=Math.hypot(dx,dz);
       const bearing=Math.atan2(-dx,-dz);
       const relative=THREE.MathUtils.euclideanModulo(bearing-this.yaw+Math.PI,Math.PI*2)-Math.PI;
-      this.destinationEl.textContent=distance<12?'已到达目的地':\`目的地 · \${(distance/1000).toFixed(distance>1000?2:0)} \${distance>1000?'km':'m'} · 方向 \${Math.round(relative*180/Math.PI)}°\`;
+      this.destinationEl.textContent=distance<12?'已到达目的地':`目的地 · ${(distance/1000).toFixed(distance>1000?2:0)} ${distance>1000?'km':'m'} · 方向 ${Math.round(relative*180/Math.PI)}°`;
       if(distance<12)this.destination=null;
     }
   }
