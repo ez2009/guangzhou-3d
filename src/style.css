@@ -164,3 +164,5 @@ body.ui-hidden #walk-hud { opacity: 0; }
   #walk-hud { top: 10px; width: calc(100vw - 20px); padding: 9px 12px; }
   .walk-hud-help { font-size: 9px; }
 }
+
+.walk-destination { margin-top: 6px; color: #9fc8ff; font-size: 11px; font-variant-numeric: tabular-nums; }
