@@ -560,6 +560,7 @@ window.addEventListener('keydown', (e) => {
   }
 });
 function tour(now) {
+  if (walkMode.active) { lastInput = now; return; }
   if (reduceMotion.matches || probe || document.hidden || SCENES.some(s=>s.id===current&&s.group==='detail')) {
     lastInput = now;
     return;
@@ -596,7 +597,7 @@ function frame(now) {
   walkMode.update(dt, now);
   // 相机不钻进山体
   const gh = D.geo.height(camera.position.x, camera.position.z);
-  if (camera.position.y < gh + 2) camera.position.y = gh + 2;
+  if (!walkMode.active && camera.position.y < gh + 2) camera.position.y = gh + 2;
   world.tick(dt, camera);
   world.updateLod(camera);
   // 近裁剪面随高度自适应，兼顾街景与全城远景的深度精度
